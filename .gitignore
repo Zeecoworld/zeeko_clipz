@@ -1,0 +1,9 @@
+node_modules/
+worker/work/
+worker/node_modules/
+.netlify/
+*.mp4
+!sample-*.mp4
+.env
+.env.*
+!.env.example

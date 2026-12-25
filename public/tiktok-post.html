@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Post to TikTok</title>
+<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:1rem auto;padding:0 1rem;background:#10141d;color:#eef}video{width:100%;max-height:60vh;background:#000}textarea,select{width:100%;padding:.5rem}label{display:block;margin:.6rem 0}button{padding:.7rem 1.5rem;border:0;border-radius:99px;background:#fe2c55;color:#fff}button:disabled{opacity:.4}a{color:#8cf}[hidden]{display:none}</style></head><body>
+<p><a href="queue.html">Back to Queue</a></p><h1>Post to TikTok</h1><p id="who">Loading…</p>
+<div id="form" hidden><video id="v" controls playsinline></video>
+<label>Title<textarea id="title" rows="4" maxlength="2200"></textarea></label>
+<label>Who can view this video<select id="privacy"><option value="">Select…</option></select></label>
+<p>Allow users to</p><label><input type="checkbox" id="comment"> Comment</label><label><input type="checkbox" id="duet"> Duet</label><label><input type="checkbox" id="stitch"> Stitch</label>
+<label title="You need to indicate if your content promotes yourself, a third party, or both."><input type="checkbox" id="disclose"> Disclose video content (promotes yourself, a brand, product or service)</label>
+<div id="brands" hidden><label><input type="checkbox" id="yourBrand"> Your brand</label><label><input type="checkbox" id="branded"> Branded content</label><p id="tag"></p></div>
+<p>This video is labeled as AI-generated.</p>
+<label><input type="checkbox" id="consent"> <span id="decl"></span></label>
+<button id="go" disabled>Publish</button></div>
+<p id="msg" role="status"></p>
+<script>
+const $=(n)=>document.getElementById(n),id=new URLSearchParams(location.search).get("id");
+const NAMES={PUBLIC_TO_EVERYONE:"Everyone",MUTUAL_FOLLOW_FRIENDS:"Friends",FOLLOWER_OF_CREATOR:"Followers",SELF_ONLY:"Only me"};
+async function api(opt={}){
+  const go=()=>fetch("/api/tiktok-post?id="+encodeURIComponent(id),{...opt,headers:{"x-app-password":sessionStorage.pw||"","content-type":"application/json"}});
+  let r=await go();if(r.status===401){sessionStorage.pw=prompt("Admin password")||"";r=await go()}
+  const d=await r.json().catch(()=>({error:"HTTP "+r.status}));if(!r.ok)throw new Error(d.error);return d;
+}
+function update(){
+  const d=$("disclose").checked,b=d&&$("branded").checked;
+  $("brands").hidden=!d;
+  const self=[...$("privacy").options].find((o)=>o.value==="SELF_ONLY");
+  if(self){self.disabled=b;self.title=b?"Branded content visibility cannot be set to private.":"";if(b&&$("privacy").value==="SELF_ONLY")$("privacy").value=""}
+  $("tag").textContent=!d?"":b?"Your video will be labeled as 'Paid partnership'":$("yourBrand").checked?"Your video will be labeled as 'Promotional content'":"Choose at least one.";
+  const link=(p,t)=>`<a target="_blank" rel="noopener" href="https://www.tiktok.com/legal/page/global/${p}/en">${t}</a>`;
+  $("decl").innerHTML="By posting, you agree to TikTok's "+(b?link("bc-policy","Branded Content Policy")+" and ":"")+link("music-usage-confirmation","Music Usage Confirmation");
+  $("go").disabled=!$("privacy").value||!$("consent").checked||(d&&!$("yourBrand").checked&&!$("branded").checked);
+}
+let tries=0;
+async function poll(){
+  const s=(await api()).status||{};
+  $("msg").textContent="TikTok status: "+(s.status||"unknown")+(s.error?". "+s.error:"")+". It may take a few minutes for the video to appear on your profile.";
+  if(["pending","posting","processing",undefined].includes(s.status)&&++tries<60)setTimeout(()=>poll().catch(show),5000);
+}
+const show=(e)=>{$("msg").textContent=e.message};
+$("form").addEventListener("change",update);
+$("go").onclick=async()=>{
+  $("go").disabled=true;
+  const choice=Object.fromEntries(["title","privacy"].map((k)=>[k,$(k).value]).concat(["comment","duet","stitch","disclose","yourBrand","branded","consent"].map((k)=>[k,$(k).checked])));
+  try{await api({method:"POST",body:JSON.stringify({id,choice})});$("form").hidden=true;await poll()}catch(e){show(e);update()}
+};
+api().then((d)=>{
+  const c=d.creator;
+  $("who").textContent=`Posting to ${c.creator_nickname} (@${c.creator_username})`;
+  if(d.status&&["posted","posting","processing"].includes(d.status.status))return poll();
+  $("v").src=d.video;$("title").value=d.title;
+  for(const p of c.privacy_level_options||[])$("privacy").add(new Option(NAMES[p]||p,p));
+  for(const k of ["comment","duet","stitch"])$(k).disabled=!!c[k+"_disabled"];
+  $("form").hidden=false;update();
+}).catch(show);
+</script></body></html>

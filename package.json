@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "description": "Retro pixel-art personal-finance videos (US audience, no burned-in subtitles): Netlify ideas queue + GitHub Actions Remotion render + Cloudinary + YouTube/TikTok/Facebook auto-posting.",
+  "name": "pixel-tale-studio",
+  "private": true,
+  "scripts": {
+    "test": "node worker/tools/spec-test.mjs && node worker/tools/pipeline-test.mjs && node worker/tools/niche-test.mjs && node worker/tools/autodelete-test.mjs && node worker/tools/realtime-test.mjs && node worker/tools/autoselect-test.mjs && node worker/tools/facebook-test.mjs && node worker/tools/production-test.mjs && node worker/tools/github-auth-test.mjs && node worker/tools/safe-test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

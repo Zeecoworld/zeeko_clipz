@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "@remotion/bundler": "4.0.504",
+    "@remotion/renderer": "4.0.504",
+    "kokoro-js": "1.2.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.504"
+  },
+  "name": "pixel-money-worker",
+  "private": true,
+  "scripts": {
+    "render": "node run.mjs",
+    "test": "node tools/spec-test.mjs && node tools/pipeline-test.mjs && node tools/niche-test.mjs && node tools/autodelete-test.mjs && node tools/realtime-test.mjs && node tools/autoselect-test.mjs && node tools/facebook-test.mjs && node tools/production-test.mjs && node tools/github-auth-test.mjs && node tools/safe-test.mjs"
+  },
+  "type": "module"
+}

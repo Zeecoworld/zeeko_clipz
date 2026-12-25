@@ -1,0 +1,41 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/tiktok-post"
+  to = "/.netlify/functions/tiktok-post"
+  status = 200
+
+[[redirects]]
+  from = "/api/ideas"
+  to = "/.netlify/functions/ideas"
+  status = 200
+
+[[redirects]]
+  from = "/api/queue"
+  to = "/.netlify/functions/queue"
+  status = 200
+
+# /api/youtube, /api/tiktok and /api/facebook are declared via `config.path`
+# in their function files (youtube.mjs, tiktok.mjs, facebook.mjs).
+
+# Clean URLs for the legal/contact pages (required for TikTok/Meta app
+# review and the Google OAuth consent screen). The .html URLs keep working too.
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/contact.html"
+  status = 200

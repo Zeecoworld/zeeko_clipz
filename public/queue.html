@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue · Pixel Money Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eceff4;--ink:#10151f;--mute:#5b6577;--line:#d3d9e3;--card:#fff;--accent:#d92d20;--chip:#dfe4ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131b;--ink:#eef1f6;--mute:#9aa4b6;--line:#262d3b;--card:#171c27;--accent:#ff6a5c;--chip:#222a39}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 12px}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--mute);max-width:52ch;margin:0 0 28px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.chip,button{font:inherit;border:0;border-radius:99px;padding:6px 14px;background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.primary{background:var(--accent);color:#fff;font-weight:600;margin-left:auto}
+button:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input{font:inherit;width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:14px}
+ul{list-style:none;margin:0;padding:0}
+li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+li h2{font-size:1.15rem;margin:0;font-weight:600;line-height:1.3}
+li p{margin:0;color:var(--mute);grid-column:1}
+.meta{font-size:.85rem;color:var(--mute);grid-column:1}
+li button{grid-row:1/3;grid-column:2;align-self:start}
+.status{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+.sf{display:flex;gap:8px;margin-bottom:14px}.sf input{margin:0}.sf button.primary{margin-left:0;white-space:nowrap}
+.tabs{display:flex;gap:18px;margin-bottom:28px}.tabs a{color:var(--mute);text-decoration:none;font-weight:600;padding-bottom:4px}.tabs a[aria-current]{color:var(--ink);border-bottom:2px solid var(--accent)}
+.pick{grid-column:1;color:var(--mute);margin-top:6px;cursor:pointer}.pick input{width:auto;margin:0 6px 0 0;padding:0;display:inline}.barfix{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);z-index:5}.barfix[hidden]{display:none}.barfix input{width:auto;margin:0 0 0 6px;padding:6px 8px;border-radius:8px}.barfix button.primary{margin-left:0}
+.v{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}.v h2{margin:0 0 4px;font-size:1.1rem}.st{font-weight:600}.st.ready{color:#1a9d55}.st.failed{color:var(--accent)}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.acts input{width:auto;margin:0;padding:6px 8px;border-radius:8px}video{width:100%;max-width:300px;border-radius:10px;margin-top:10px;background:#000;display:block}details{margin-top:10px;color:var(--mute)}details p{margin:6px 0}.err{color:var(--accent)}
+.tl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px;font-size:.93rem}.tl li{display:flex;gap:10px;align-items:baseline;background:none;border:0;padding:0;margin:0;color:var(--mute)}.tl .dot{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--mute);position:relative;top:1px}.tl .done{color:var(--ink)}.tl .done .dot{background:#1a9d55;border-color:#1a9d55}.tl .now{color:var(--ink);font-weight:600}.tl .now .dot{background:var(--accent);border-color:var(--accent)}.tl .fail{color:var(--accent)}.tl .fail .dot{border-color:var(--accent);background:var(--accent)}.tl b{font-weight:600}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 18px}
+footer a{color:var(--mute);text-decoration:none;font-weight:600}
+footer a:hover{color:var(--ink)}
+</style>
+<style>#yt,#ig,#fb{display:none!important}</style>
+</head>
+<body>
+<main>
+  <nav class="tabs"><a href="/">Ideas</a><a href="/queue.html" aria-current="page">Queue</a></nav>
+  <h1>Your video <em>queue.</em></h1>
+  <p class="sub">Pixel-art money explainer videos are rendered, stored on Cloudinary, posted to TikTok at the scheduled time, then the video file is auto-deleted from Cloudinary <b>and the card is removed from this Queue tab</b> once <b>every</b> selected platform confirms with its post ID (kept here if any platform failed, still needs a manual upload, a delete is retrying, or you turned auto-delete off). Removed videos stay in the slim <b>Posted history</b> below with their platform links. Review a video here before it posts, check the fact-check note and content warning.</p>
+  <div class="v" id="tt" aria-live="polite">Checking TikTok settings…</div>
+  <div class="v" id="yt" aria-live="polite">Checking YouTube connection…</div>
+  <div class="v" id="ig" aria-live="polite">Checking Instagram connection…</div>
+  <div class="v" id="fb" aria-live="polite">Checking Facebook connection…</div>
+  <div class="v" id="sum" hidden></div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div id="list"></div>
+  <div id="history"></div>
+  <footer>
+    <span>Pixel Money Engine</span>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Service</a>
+    <a href="/contact">Contact</a>
+  </footer>
+</main>
+<script>
+let items=[],history=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const local=iso=>{const d=new Date(iso);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const when=iso=>iso?new Date(iso).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const rel=iso=>{const d=new Date(iso)-Date.now(),m=Math.round(Math.abs(d)/6e4),h=Math.floor(m/60),dd=Math.floor(h/24);
+  const t=dd>=1?`${dd}d ${h%24}h`:h>=1?`${h}h ${m%60}m`:`${m}m`;return d>=0?`in ${t}`:`${t} ago`};
+// One line per stage: sent > rendered > scheduled > posted > cleaned up, each with its time.
+const STG={script:"Writing the shot-spec script",voice:"Recording the narrator voiceover",thumbnail:"Rendering the thumbnail",cover:"Rendering the Reel cover",render:"Rendering the pixel-art animation",upload:"Uploading to Cloudinary"};
+function timeline(i){
+  const s=i.status,li=(st,text,time)=>`<li class="${st}"><span class="dot"></span><span>${text}${time?` <b>${esc(time)}</b>`:""}</span></li>`;
+  const rendered=!!i.readyAt||["ready","posting","posted"].includes(s)||(s==="failed"&&!!i.cloudinary);
+  const overdue=new Date(i.publishAt)<=Date.now(),sched=`${when(i.publishAt)} (${rel(i.publishAt)})`;
+  const out=[li("done","Sent for rendering",when(i.createdAt))];
+  if(rendered)out.push(li("done","Rendered and saved to Cloudinary",when(i.readyAt)));
+  else if(s==="failed")out.push(li("fail",i.renderStartedAt?`Failed${i.failedStage?` while ${(STG[i.failedStage]||i.failedStage).toLowerCase()}`:" during rendering"}`:"Failed before rendering started",when(i.failedAt||i.updatedAt)));
+  else out.push(li("now",i.renderStartedAt?`${STG[i.stage]||"Rendering"}${i.detail?` (${esc(i.detail)})`:""}, started`:"Waiting for the render server to start (usually 1 to 2 minutes)",when(i.renderStartedAt)));
+  if(!rendered&&i.saved&&i.saved.length)out.push(li("done",`Saved: ${i.saved.map(esc).join(", ")}. ${s==="failed"?"Retry continues from here without redoing them.":"A failure would resume from here."}`,""));
+  if(s==="posted"||s==="posting")out.push(li("done","Was scheduled for",when(i.publishAt)));
+  else if(s==="ready")out.push(li("now",overdue?"Due now. It posts at the next check, within 15 minutes:":"Scheduled for",overdue?when(i.publishAt):sched));
+  else out.push(li("",s==="failed"&&!rendered?"Would have posted":"Scheduled for",sched));
+  if(s==="posted")out.push(li("done","Posted (see platform badges)",when(i.postedAt)));
+  else if(s==="posting")out.push(li("now","Posting…",when(i.postingAt)));
+  else if(s==="failed"&&rendered)out.push(li("fail","Posting failed",when(i.failedAt||i.updatedAt)));
+  else out.push(li("","Post to selected platforms (TikTok)",""));
+  if(s==="posted"){const ad=autoDeleteState(i);out.push(li(ad.cls,esc(ad.text),""))}
+  else out.push(li("","Deleted from Cloudinary after posting (kept if a platform needs manual upload)",""));
+  return `<ol class="tl">${out.join("")}</ol>`;
+}
+function summary(){
+  const c=x=>items.filter(i=>i.status===x).length,t=i=>new Date(i.publishAt);
+  const due=items.filter(i=>i.status==="ready"&&t(i)<=Date.now());
+  const next=items.filter(i=>["rendering","ready"].includes(i.status)&&t(i)>Date.now()).sort((x,y)=>t(x)-t(y))[0];
+  const parts=[`${c("rendering")} rendering`,`${c("ready")} scheduled`,`${c("posted")} posted`];if(c("draft"))parts.unshift(`${c("draft")} draft${c("draft")>1?"s":""} awaiting approval`);if(c("failed"))parts.push(`${c("failed")} failed`);
+  $("sum").hidden=!items.length;
+  $("sum").innerHTML=`<b>${parts.join(" · ")}</b>`
+    +(due.length?`<p style="margin:6px 0 0">Due now: <b>${due.map(i=>esc(i.idea.title)).join(", ")}</b>. Posts at the next check, within 15 minutes.</p>`:"")
+    +(next?`<p style="margin:6px 0 0">Next scheduled: <b>${esc(next.idea.title)}</b> on ${when(next.publishAt)} (${rel(next.publishAt)})</p>`:"")
+    +`<p style="color:var(--mute);margin:6px 0 0">Times are in your time zone (${esc(tz)}). Videos post within 15 minutes after their scheduled time.</p>`;
+}
+const label={draft:"⚡ Auto-selected draft, held for your review",rendering:"Rendering… (a few minutes each)",ready:"Ready, scheduled",posting:"Posting…",posted:"Posted",failed:"Failed"};
+// Niche badge: idea.niche when present, else the niche label carried in idea.pillar.
+const NICHE_LABELS={"money-habits":"Money Habits","money-facts":"Money Facts"};
+const nicheBadge=i=>{const raw=i.idea?.niche||i.niche||i.idea?.pillar;if(!raw)return "";
+  const n=NICHE_LABELS[raw]||(Object.values(NICHE_LABELS).includes(raw)?raw:null);if(!n)return "";
+  return `<p style="margin:2px 0 6px"><span class="chip">${esc(n)}</span></p>`};
+const busy=i=>["rendering","posting"].includes(i.status)&&Date.now()-new Date(i.updatedAt)<3*36e5;
+// Auto-delete state (netlify/lib/autodelete.mjs persists i.autoDelete +
+// i.journal). cloudinaryDeleted=false alone does NOT mean "deleting": the
+// file may be kept by the toggle, kept for a manual fallback, waiting on a
+// delete retry, or left after retries ran out. Distinguish all of them.
+function autoDeleteState(i){
+  const ad=i.autoDelete||{},reason=ad.reason||"";
+  const attempts=ad.attempts||0,max=ad.maxAttempts||5;
+  if(i.cloudinaryDeleted||ad.deletedAt||ad.cloudinaryDeleted)
+    return {cls:"done",short:"deleted from Cloudinary",text:"Deleted from Cloudinary after posting (metadata kept)"};
+  if(reason==="disabled"||i.autoDeleteAfterPost===false||i.idea?.autoDeleteAfterPost===false)
+    return {cls:"done",short:"kept on Cloudinary (auto-delete off)",text:"Kept on Cloudinary, auto-delete is off for this video"};
+  if(reason==="manual_fallback"||i.manualUpload)
+    return {cls:"now",short:"kept on Cloudinary for manual upload",text:"Kept on Cloudinary, a platform still needs a manual upload, so the MP4 stays"};
+  if(reason==="retry_exhausted"||(attempts>0&&attempts>=max))
+    return {cls:"fail",short:`Cloudinary delete gave up after ${attempts}/${max} tries`,text:`Cloudinary cleanup failed ${attempts}/${max} times, delete it in your Cloudinary dashboard`};
+  if(reason==="delete_failed"||reason==="thumbnail_delete_failed"||i.cleanupError)
+    return {cls:"now",short:`Cloudinary delete retry pending (${attempts}/${max})`,text:`Cloudinary delete failed (attempt ${attempts}/${max}), retrying automatically on the next check`};
+  if(reason==="missing_public_id")
+    return {cls:"fail",short:"kept on Cloudinary (no file ID recorded)",text:"Kept on Cloudinary, no public ID was recorded; delete it in your Cloudinary dashboard"};
+  if(reason==="no_asset")
+    return {cls:"done",short:"no Cloudinary file to delete",text:"No Cloudinary video file recorded, nothing to delete"};
+  if(reason==="all_confirmed"||reason==="thumbnail_pending")
+    return {cls:"now",short:"deleting from Cloudinary…",text:"Deleting from Cloudinary…"};
+  if(ad.report) // waiting_* / other keep reasons: the report line says why
+    return {cls:"now",short:"kept on Cloudinary for now",text:ad.report};
+  // Legacy item with no autoDelete record: only call it "deleting" while the
+  // cleanup could plausibly still be running; after that it was kept.
+  if(i.status==="posted"&&i.cloudinary&&Date.now()-new Date(i.postedAt||i.updatedAt)>30*6e4)
+    return {cls:"done",short:"kept on Cloudinary",text:"Kept on Cloudinary (no auto-delete record for this older video)"};
+  if(i.status==="posted")
+    return {cls:"now",short:"deleting from Cloudinary…",text:"Deleting from Cloudinary…"};
+  return {cls:"",short:"",text:"Deleted from Cloudinary after posting"};
+}
+function autoDeleteBlock(i){
+  const ad=i.autoDelete,journal=Array.isArray(i.journal)?i.journal.slice(-6):[];
+  if(!ad?.report&&!journal.length)return "";
+  return `<details><summary>Auto-delete${ad?.report?`: ${esc(ad.report)}`:""}</summary>`
+    +(ad?`<p>Auto-delete ${ad.enabled===false?"off":"on"}${ad.attempts?` · delete attempts ${ad.attempts}/${ad.maxAttempts||5}`:""}${ad.deletedAt?` · deleted ${esc(when(ad.deletedAt))}`:""}${ad.lastError?` · last error: ${esc(ad.lastError)}`:""}. Caption, hashtags, platform links and this journal are kept either way.</p>`:"")
+    +journal.map(j=>`<p>${esc(when(j.at))}, ${esc(j.line)}</p>`).join("")+"</details>";
+}
+
+async function call(method,body,qs=""){
+  const go=()=>fetch("/api/queue"+qs,{method,headers:{"x-app-password":sessionStorage.pw||""},body:body?JSON.stringify(body):undefined});
+  let r=await go();
+  if(r.status===401){sessionStorage.pw=prompt("Admin password")||"";r=await go()}
+  if(!r.ok){alert((await r.json()).error||"Something went wrong");return false}
+  return true;
+}
+async function load(){
+  try{
+    const r=await fetch("/api/queue"),text=await r.text();
+    let d;try{d=JSON.parse(text)}catch{}
+    if(!r.ok||!Array.isArray(d?.items))throw new Error(`HTTP ${r.status}: ${d?.error||d?.errorMessage||text.slice(0,200)}`);
+    items=d.items;history=d.history||[];render()
+  }catch(e){$("status").textContent="Couldn't load the queue. "+e.message;return}
+  if(items.some(busy))setTimeout(load,8000);
+}
+function render(){
+  summary();
+  $("status").textContent=items.length?"":"Nothing here yet. On the Ideas tab, tick ideas and click Make videos.";
+  const order={draft:0,ready:1,rendering:2,posting:2,failed:3,posted:4};
+  $("list").innerHTML=[...items].sort((a,b)=>order[a.status]-order[b.status]||new Date(a.publishAt)-new Date(b.publishAt)).map(i=>`<section class="v" data-id="${i.id}">
+    <h2>${esc(i.idea.title)}</h2>${nicheBadge(i)}${i.autoSelect?`<p style="margin:2px 0 6px"><span class="chip">⚡ auto-queued · 🔥 spark ${i.autoSelect.spark}</span> <span style="color:var(--mute)">${esc(i.autoSelect.reason||"")}</span></p>`:""}${i.idea?.factCheckNote&&i.status==="draft"?`<p style="color:var(--mute)"><b>Fact-check note:</b> ${esc(i.idea.factCheckNote)}</p>`:""}
+    <div class="st ${i.status}">${label[i.status]||i.status}${i.status==="posted"?` · ${new Date(i.postedAt).toLocaleString()} · <a href="https://youtube.com/${i.lengthMode==="long"||i.idea.length==="long"?"watch?v=":"shorts/"}${esc(i.youtubeId)}" target="_blank" rel="noopener">open on YouTube</a>${autoDeleteState(i).short?` · ${esc(autoDeleteState(i).short)}`:""}`:""}</div>
+    ${i.error?`<div class="err">${esc(i.error)}</div>`:""}${(i.alerts||[]).map(a=>`<div class="err">⚠️ ${esc(a)}</div>`).join("")}${i.contentWarning?`<p style="color:var(--mute)">${esc(i.contentWarning)}</p>`:""}${platformBadges(i)}${i.ttsNote?`<div class="err">${esc(i.ttsNote)}</div>`:""}${i.manualUpload?`<p>Manual upload: <a href="${esc(i.manualUpload.url)}" target="_blank" rel="noopener">download the MP4</a> · caption: ${esc(i.manualUpload.caption)} ${(i.manualUpload.hashtags||[]).map(h=>"#"+esc(h)).join(" ")}</p>`:""}
+    ${timeline(i)}${autoDeleteBlock(i)}
+    ${i.status==="ready"&&i.cloudinary?`<video controls preload="none" src="${esc(i.cloudinary.url)}"></video>`:""}
+    ${i.cover&&i.cover.url?`<p><img src="${esc(i.cover.url)}" alt="Reel cover" style="max-width:180px;width:100%;border-radius:8px"><br><span class="meta">Reel/Shorts cover${i.coverStatus?` · Facebook cover ${esc(i.coverStatus)}`:""}</span></p>`:""}${i.thumbnail&&i.thumbnail.url?`<p><img src="${esc(i.thumbnail.url)}" alt="Thumbnail" style="max-width:320px;width:100%;border-radius:8px"></p>`:""}${i.lengthMode?`<p class="meta">${i.lengthMode==="long"?"Long 2-3 min (16:9)":"Short 45-75s (vertical)"}${i.durationSec?` · ${Math.round(i.durationSec)}s`:""}${i.thumbnailStatus?` · thumbnail ${esc(i.thumbnailStatus)}`:""}</p>`:""}${i.script?`<details><summary>Script and details</summary>${i.aiProvider?`<p>Script written by ${esc(i.aiProvider)}</p>`:""}${(i.factCheckNote||i.idea?.factCheckNote)?`<p><b>Fact-check note</b></p><p>${esc(i.factCheckNote||i.idea.factCheckNote)}</p>`:""}${i.storyboard&&i.storyboard.length?`<p><b>Storyboard</b></p>${i.storyboard.map((x,k)=>`<p>${k+1}. ${esc(x)}</p>`).join("")}`:""}${i.imageInfo?`<p>${esc(i.imageInfo)}</p>`:""}<p><b>Script</b></p><p>${esc(i.script)}</p><p>On screen: ${(i.points||[]).map(esc).join(" · ")}</p><p>${esc(i.caption)} ${(i.hashtags||[]).map(h=>"#"+esc(h)).join(" ")}</p>${i.descriptions?`<p><b>YouTube description</b></p><p>${esc(i.descriptions.youtube)}</p><p><b>TikTok/Facebook caption</b></p><p>${esc(i.descriptions.tiktok)}</p>`:""}${i.pinnedComment?`<p><b>Pinned comment (post + pin after publishing)</b></p><p>${esc(i.pinnedComment)}</p>`:""}${i.subtitles?.srt?`<p><a download="subtitles.srt" href="data:text/plain;charset=utf-8,${encodeURIComponent(i.subtitles.srt)}">Download subtitle file (.srt, optional manual upload, not burned in)</a></p>`:""}</details>`:""}
+    <div class="acts">
+      ${i.status==="draft"?'<button class="primary" data-a="approve">Approve & render</button>':""}
+      ${["draft","rendering","ready","failed"].includes(i.status)?`<label>Posts at <input type="datetime-local" data-t value="${local(i.publishAt)}"></label><button data-a="save">Save time</button>`:""}
+      ${i.status==="ready"?'<button class="primary" data-a="now">Post now</button>':""}
+      ${i.status==="failed"?`<button class="primary" data-a="retry">${i.saved&&i.saved.length&&!i.cloudinary?"Retry (continue)":"Retry"}</button>`:""}${i.status==="failed"&&!i.cloudinary&&i.saved&&i.saved.length?'<button data-a="restart">Start over</button>':""}
+      ${i.cloudinary&&!["posted","posting","processing"].includes(i.platforms?.tiktok?.status)?`<a class="chip" href="tiktok-post.html?id=${encodeURIComponent(i.id)}">Post to TikTok</a> `:""}${i.cloudinary&&i.platforms&&["failed","not_configured"].includes(i.platforms.tiktok&&i.platforms.tiktok.status)?'<button data-a="retry-tiktok">Retry TikTok</button>':""}${i.cloudinary&&i.platforms&&["failed","not_configured","processing"].includes(i.platforms.facebook&&i.platforms.facebook.status)?'<button data-a="retry-facebook">Retry Facebook</button>':""}${i.cloudinary&&["failed","not_configured","processing"].includes(i.platforms?.instagram?.status)?'<button data-a="retry-instagram">Retry Instagram</button>':""}${i.status!=="posting"?'<button data-a="del">Remove</button>':""}
+    </div></section>`).join("");
+  $("history").innerHTML=history.length?`<h2 style="margin:36px 0 6px">Posted history</h2>
+    <p style="color:var(--mute);margin:0 0 12px">Auto-removed from the Queue after posting on every selected platform and deleting the Cloudinary file. Kept here for audit, title, niche, platform links, dates.</p>
+    ${history.map(h=>`<section class="v"><h2>${esc(h.title)}</h2>
+      <div class="meta">${h.autoSelected?"⚡ auto-queued · ":""}${h.spark!=null?`🔥 spark ${h.spark} · `:""}${esc(NICHE_LABELS[h.niche]||h.niche||"")} · ${h.length==="long"?"Long":"Short"} · posted ${esc(when(h.postedAt))} · file deleted ${esc(when(h.fileDeletedAt))} · removed from Queue ${esc(when(h.queueDeletedAt))}</div>
+      <p style="margin:6px 0">${h.platforms?.youtube?`<span class="chip" style="margin-right:6px">YouTube: <b class="st ready">✓ posted</b>${h.platforms.youtube.url?` <a href="${esc(h.platforms.youtube.url)}" target="_blank" rel="noopener">open</a>`:""}</span>`:""}${h.platforms?.tiktok?`<span class="chip">TikTok: <b class="st ready">✓ posted</b>${h.platforms.tiktok.url?` <a href="${esc(h.platforms.tiktok.url)}" target="_blank" rel="noopener">open</a>`:""}${h.platforms.tiktok.privacyLevel?` (${esc(h.platforms.tiktok.privacyLevel)})`:""}</span>`:""}${h.platforms?.facebook?`<span class="chip" style="margin-left:6px">Facebook: <b class="st ready">✓ posted</b>${h.platforms.facebook.url?` <a href="${esc(h.platforms.facebook.url)}" target="_blank" rel="noopener">open</a>`:""}</span>`:""}</p>
+    </section>`).join("")}`:"";
+}
+$("list").onclick=async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const sec=b.closest("section"),id=sec.dataset.id,a=b.dataset.a;
+  if(a==="save"){const t=new Date(sec.querySelector("[data-t]").value);if(isNaN(t)){alert("Pick a date and time.");return}if(await call("PATCH",{id,publishAt:t.toISOString()}))load()}
+  if(a==="approve"&&await call("POST",{id,action:"approve"}))load();
+  if(a==="now"&&confirm("Post this video now to its selected platforms?")&&await call("POST",{id,action:"postnow"}))setTimeout(load,3000);
+  if(a==="retry"&&await call("POST",{id,action:"retry"}))load();
+  if(a==="restart"&&confirm("Throw away the saved script and voiceover and rebuild everything from scratch?")&&await call("POST",{id,action:"restart"}))load();
+  if(a==="retry-instagram"&&confirm("Post this video to Instagram now?")&&await call("POST",{id,action:"retry-instagram"}))setTimeout(load,3000);
+  if(a==="retry-tiktok"&&confirm("Post this video to TikTok now? (Other platforms are not re-posted.)")&&await call("POST",{id,action:"retry-tiktok"}))setTimeout(load,3000);
+  if(a==="retry-facebook"&&confirm("Post this video as a Facebook Reel now? (Other platforms are not re-posted.)")&&await call("POST",{id,action:"retry-facebook"}))setTimeout(load,3000);
+  if(a==="del"&&confirm("Remove this video? Its Cloudinary file is deleted too.")&&await call("DELETE",null,"?id="+id))load();
+};
+async function ytCall(action){
+  const go=()=>fetch("/api/youtube",{method:"POST",headers:{"x-app-password":sessionStorage.pw||"","content-type":"application/json"},body:JSON.stringify({action})});
+  let r=await go();
+  if(r.status===401){sessionStorage.pw=prompt("Admin password")||"";r=await go()}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){alert(j.error||"Something went wrong");return null}
+  return j;
+}
+function badge(name,p){
+  if(!p)return "";
+  const map={posted:["✓ posted","ready"],pending:["pending",""],posting:["posting…",""],skipped:["skipped",""],failed:["failed","failed"],not_configured:["not configured","failed"],inbox:["in TikTok inbox","ready"],processing:["processing…",""]};
+  const m=map[p.status]||[p.status,""];
+  const extra=p.status==="posted"&&p.url?` <a href="${esc(p.url)}" target="_blank" rel="noopener">open</a>`:p.privacyLevel?` (${esc(p.privacyLevel)})`:"";
+  const note=p.note||p.error?`, ${esc(p.note||p.error)}`:"";
+  return `<span class="chip" style="margin-right:6px">${name}: <b class="st ${m[1]}">${m[0]}</b>${extra}${note}</span>`;
+}
+function platformBadges(i){
+  if(!i.platforms)return "";
+  return `<p style="margin:6px 0">${badge("TikTok",i.platforms.tiktok)}</p>`; // TikTok only
+}
+async function loadYt(banner=""){
+  let s;
+  try{s=await (await fetch("/api/youtube")).json()}catch{$("yt").textContent="Couldn't check the YouTube connection.";return}
+  let body;
+  if(!s.configured) body=`<b>YouTube sign-in isn't set up yet.</b><p>In Netlify add <code>YT_CLIENT_ID</code> and <code>YT_CLIENT_SECRET</code>, and in Google Cloud add this redirect URI to your OAuth client:</p><p><code>${esc(s.redirectUri)}</code></p>`;
+  else if(!s.connected) body=`<b class="err">YouTube isn't connected.</b> Videos will render and wait here, but can't post until you connect.<div class="acts"><button class="primary" data-y="connect">Connect YouTube</button></div>`;
+  else body=`<b class="st ${s.needsReconnect?"failed":"ready"}">${s.needsReconnect?"YouTube needs to be reconnected":"✓ YouTube connected"}</b>${s.email?` as ${esc(s.email)}`:""}${s.source==="env"?" (using the YT_REFRESH_TOKEN setting)":""}
+    <p style="color:var(--mute);margin:6px 0 0">Videos post to the channel you picked during sign-in.</p>
+    <div class="acts"><button ${s.needsReconnect?'class="primary"':""} data-y="connect">${s.needsReconnect?"Reconnect YouTube":"Switch account"}</button>${s.source==="oauth"?'<button data-y="disconnect">Disconnect</button>':""}</div>`;
+  $("yt").innerHTML=(banner?`<div class="${banner.startsWith("!")?"err":"st ready"}" style="margin-bottom:8px">${esc(banner.replace(/^!/,""))}</div>`:"")+body;
+}
+$("yt").onclick=async e=>{
+  const b=e.target.closest("button[data-y]");if(!b)return;
+  if(b.dataset.y==="connect"){const j=await ytCall("connect");if(j?.url)location.href=j.url}
+  if(b.dataset.y==="disconnect"&&confirm("Disconnect YouTube? Scheduled videos won't post until you reconnect.")){if(await ytCall("disconnect"))loadYt("YouTube disconnected.")}
+};
+const qp=new URLSearchParams(location.search);
+async function loadFb(){
+  try{const s=await (await fetch("/api/facebook")).json();
+    $("fb").innerHTML=s.configured
+      ? `<b class="st ready">✓ Facebook configured</b> (Page ${esc(s.pageId)})<p style="color:var(--mute);margin:6px 0 0">Graph API <code>${esc(s.graphVersion)}</code> · upload: <code>${esc(s.source)}</code>. ${esc(s.caveat)}</p>`
+      : `<b class="err">Facebook isn't configured.</b><p style="color:var(--mute);margin:6px 0 0">Shorts still post to YouTube; the MP4+caption are saved here for manual Facebook upload. Set <code>FB_PAGE_ID</code> and <code>FB_PAGE_ACCESS_TOKEN</code> in Netlify (see DEPLOY-CHECKLIST.md). ${esc(s.caveat)}</p>`;
+  }catch{$("fb").textContent="Couldn't check the Facebook connection."}
+}
+async function loadIg(){
+  try{const s=await (await fetch("/api/instagram")).json();
+    $("ig").innerHTML=s.configured?'<b class="st ready">✓ Instagram configured</b>':'<b class="err">Instagram isn’t configured.</b> Set <code>IG_USER_ID</code> in Netlify.';
+  }catch{$("ig").textContent="Couldn't check the Instagram connection."}
+}
+loadFb();loadIg();
+loadYt(qp.get("yt")==="connected"?"YouTube connected.":qp.get("yt")==="error"?"!"+(qp.get("reason")||"Sign-in failed."):"");
+if(qp.get("yt"))history.replaceState(null,"","/queue.html");
+setInterval(()=>{if(!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("input")))render()},30000);
+load();
+</script>
+<script>
+// TikTok banner: shows whether the keys are set (it does not prove TikTok accepts them).
+fetch("/api/tiktok").then((r)=>r.json()).then((s)=>{
+  document.getElementById("tt").textContent=s.configured?`TikTok keys are set. Privacy: ${s.privacyLevel}. A successful post confirms the connection.`:"TikTok isn't set up. In Netlify add TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET and TIKTOK_REFRESH_TOKEN, then redeploy.";
+}).catch(()=>{document.getElementById("tt").textContent="Couldn't check the TikTok settings."});
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+name: Render pixel money videos
+on:
+  repository_dispatch:
+    types: [render-videos]
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'JSON: {"items":[{"id":"abc","idea":{"title":"...","hook":"...","length":"short","platforms":["youtube","facebook","instagram"]}}]}'
+        required: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Chrome dependencies for Remotion + ffmpeg + fonts
+        run: sudo apt-get update && sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libgbm1 fonts-dejavu-core fonts-noto-core ffmpeg
+      - run: npm install
+        working-directory: worker
+      - run: node run.mjs
+        working-directory: worker
+        env:
+          PAYLOAD: ${{ github.event.client_payload.payload || inputs.payload }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          TTS_VOICE: ${{ vars.TTS_VOICE }}
+          TTS_DELAY_MS: ${{ vars.TTS_DELAY_MS }}
+          TTS_STRICT: ${{ vars.TTS_STRICT }}
+          TTS_ENGINE: ${{ vars.TTS_ENGINE }}
+          KOKORO_VOICE: ${{ vars.KOKORO_VOICE }}
+          PIXAI_API_KEY: ${{ secrets.PIXAI_API_KEY }}
+          PIXAI_REFS: ${{ vars.PIXAI_REFS }}
+          PIXAI_MODEL_VERSION_ID: ${{ vars.PIXAI_MODEL_VERSION_ID }}
+          SCRIPT_ATTEMPTS: ${{ vars.SCRIPT_ATTEMPTS }}
+          # Format: per-idea length wins; FORMAT/CHIBI_FORMAT are the defaults.
+          FORMAT: ${{ vars.FORMAT }}
+          CHIBI_FORMAT: ${{ vars.CHIBI_FORMAT }}
+          THUMBNAIL: ${{ vars.THUMBNAIL }}
+          REEL_COVER: ${{ vars.REEL_COVER }}
+          # No CAPTIONS var: burned-in subtitles are always OFF (hook title only).
+          RENDER_CONCURRENCY: ${{ vars.RENDER_CONCURRENCY }}
+          RENDER_GL: ${{ vars.RENDER_GL }}
+          CHANNEL_NAME: ${{ vars.CHANNEL_NAME }}
+          # Niche: per-idea niche wins; NICHE pins money-habits or money-facts, unset/auto rotates between the two.
+          NICHE: ${{ vars.NICHE }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          NETLIFY_URL: ${{ secrets.NETLIFY_URL }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+          # Auto-delete toggles. Here they only govern the worker's local copy
+          # (deleted after the Cloudinary upload + ready report confirm).
+          # The Cloudinary copy is deleted by Netlify after every selected
+          # platform confirms posted, using the same-named Netlify env vars:
+          # AUTO_DELETE_AFTER_POST (default on), AUTO_DELETE_THUMBNAIL
+          # (default off = keep thumbnail), AUTO_DELETE_MAX_ATTEMPTS (5).
+          # Keep the GitHub vars and Netlify env vars set to the same values.
+          AUTO_DELETE_AFTER_POST: ${{ vars.AUTO_DELETE_AFTER_POST }}
+          AUTO_DELETE_THUMBNAIL: ${{ vars.AUTO_DELETE_THUMBNAIL }}
+          # NOTE: TikTok keys are NOT needed here. Posting happens in Netlify
+          # (post-video-background), so TIKTOK_* live only in Netlify env vars.
